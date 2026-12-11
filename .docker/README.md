@@ -1,7 +1,25 @@
 # Local test / dev stack
 
 Disposable Joomla instances for `mod_dinkymetrics`, routed by the machine's shared
-Traefik proxy. **Not tracked in git** (`/.docker/` is in `.gitignore`).
+Traefik proxy. Nothing in them needs to be kept: the stacks are meant to be torn down when
+not in use and rebuilt from the repository.
+
+## Setting it up again
+
+```bash
+composer install            # once; the unit tests run from vendor/ inside the container
+.docker/setup.sh            # Joomla 5, module symlinked from the working tree
+.docker/counts.sh           # 18 counting checks
+.docker/test.sh             # unit tests
+
+phing package               # only for Joomla 6: it installs the built ZIP
+.docker/setup-j6.sh         # Joomla 6 at http://dinkymetrics6.localhost/
+
+.docker/teardown.sh         # remove all stacks including their volumes
+```
+
+Anything changed by hand in a stack (module settings, extra articles, users) is lost on
+teardown; what should survive belongs in `fixtures.sql` or the setup scripts.
 
 - **Site:** http://dinkymetrics.localhost/
 - **Admin:** http://dinkymetrics.localhost/administrator/ — `admin` / `admin1234secure`
@@ -13,8 +31,9 @@ Throwaway credentials for a local container only.
 ## Requirements
 
 - Docker Desktop with drive `P:` shared.
-- The shared proxy running (creates/serves the external `dev-proxy` network;
-  `docker network create dev-proxy` once).
+- The shared Traefik proxy running, to reach the sites (the setup scripts create the
+  external `dev-proxy` network if it is missing).
+- Composer (`composer install`) for the tests, Phing for the Joomla 6 package.
 - No host ports are published by this stack — Traefik handles routing.
 
 ## Usage
@@ -24,6 +43,7 @@ cd .docker
 
 ./setup.sh      # up + install Joomla + register the module + seed fixtures (idempotent)
 ./reset.sh      # down -v, then setup.sh from scratch
+./teardown.sh   # remove all stacks and volumes; nothing is rebuilt
 
 docker compose -f docker-compose.yml stop     # pause (data kept in named volumes)
 docker compose -f docker-compose.yml start    # resume
@@ -61,7 +81,7 @@ registers it via `extension:discover` — no file copy.
   ```
   Joomla rebuilds the file on the next request, but only when it is missing.
 - **Language `.ini` edits**: clear the cache —
-  `docker compose -f docker-compose.yml exec joomla php /var/www/html/cli/joomla.php cache:clean --all`.
+  `docker compose -f docker-compose.yml exec joomla php /var/www/html/cli/joomla.php cache:clean`.
 
 ## Fixtures
 

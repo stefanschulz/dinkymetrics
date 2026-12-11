@@ -20,14 +20,27 @@ ZIP=$(ls -1 ../.releases/mod_dinkymetrics-*.zip 2>/dev/null | tail -1 || true)
 ZIP_NAME=$(basename "$ZIP")
 echo "==> package: $ZIP_NAME"
 
+# The shared Traefik network is external to this stack; create it on a fresh machine.
+docker network inspect dev-proxy >/dev/null 2>&1 || docker network create dev-proxy
 echo "==> docker compose up -d"
 $COMPOSE up -d
 
-echo "==> waiting for Joomla core files in the html volume"
-for _ in $(seq 1 90); do
-  if J '[ -f /var/www/html/libraries/src/Version.php ]' 2>/dev/null; then break; fi
+# The image's entrypoint copies Joomla into the empty volume and only then starts Apache.
+# Version.php appears long before the copy is done, so wait until Apache answers.
+echo "==> waiting for Joomla's files and Apache"
+ready=
+for _ in $(seq 1 150); do
+  if J '[ -f /var/www/html/libraries/src/Version.php ] && curl -s -o /dev/null http://localhost/' 2>/dev/null; then
+    ready=1
+    break
+  fi
   sleep 2
 done
+if [ -z "$ready" ]; then
+  echo "Joomla did not come up in time" >&2
+  $COMPOSE logs --tail=60 joomla >&2
+  exit 1
+fi
 
 if J '[ -s /var/www/html/configuration.php ]' 2>/dev/null; then
   echo "==> Joomla already installed"
@@ -55,7 +68,7 @@ echo "==> loading fixtures"
 $COMPOSE exec -T db sh -c 'mariadb -ujoomla -pjoomlapw joomla' < fixtures.sql
 
 echo "==> clearing cache"
-J 'cd /var/www/html && php cli/joomla.php cache:clean --all >/dev/null 2>&1 || true'
+J 'cd /var/www/html && php cli/joomla.php cache:clean >/dev/null'
 
 cat <<'EOF'
 

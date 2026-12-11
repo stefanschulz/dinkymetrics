@@ -71,7 +71,7 @@ J 'rm -f /var/www/html/administrator/cache/autoload_psr4.php'
 
 echo "Loading the fixtures..."
 "${COMPOSE[@]}" exec -T db sh -c 'mariadb -ujoomla -pjoomlapw joomla' < .docker/fixtures.sql
-J 'cd /var/www/html && php cli/joomla.php cache:clean --all >/dev/null 2>&1 || true'
+J 'cd /var/www/html && php cli/joomla.php cache:clean >/dev/null'
 
 echo "Waiting for the front page (up to ${TIMEOUT}s)..."
 deadline=$((SECONDS + TIMEOUT))
