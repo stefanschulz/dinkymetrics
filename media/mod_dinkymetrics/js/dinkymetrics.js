@@ -134,21 +134,53 @@ const initInstance = (root) => {
     return;
   }
 
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) {
+  // The configured share refers to the module's height. A module taller than the window
+  // can never show that much of itself, so the share is capped at what is reachable.
+  const wanted = clamp(root.dataset.threshold, 0, 1, 0.35);
+  const reachable = () => {
+    const { height } = root.getBoundingClientRect();
+
+    return height > 0 ? Math.min(wanted, (0.95 * window.innerHeight) / height) : wanted;
+  };
+
+  let observer = null;
+  let resizes = null;
+  let threshold = null;
+
+  // (Re-)observe whenever the window or the module changes the reachable share.
+  const watch = () => {
+    const next = reachable();
+
+    if (next === threshold) {
+      return;
+    }
+
+    threshold = next;
+    observer?.disconnect();
+    observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) {
           return;
         }
 
-        observer.unobserve(entry.target);
+        observer.disconnect();
+        resizes?.disconnect();
+        window.removeEventListener('resize', watch);
         run();
-      });
-    },
-    { threshold: clamp(root.dataset.threshold, 0, 1, 0.35) }
-  );
+      },
+      { threshold }
+    );
+    observer.observe(root);
+  };
 
-  observer.observe(root);
+  window.addEventListener('resize', watch);
+
+  if (typeof ResizeObserver !== 'undefined') {
+    resizes = new ResizeObserver(watch);
+    resizes.observe(root);
+  }
+
+  watch();
 };
 
 const start = () => {
