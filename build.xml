@@ -16,26 +16,20 @@
         <delete file="${releasePath}" quiet="true"/>
 
         <!--
-            Everything the installer needs and nothing else. The development tooling is
-            listed explicitly: this repository keeps composer.json, tests/ and the two
-            .dist files at its root, and none of them belong in an extension package.
+            Only what the manifest declares, listed by name: a new file in the root must not
+            end up in the package just because nobody excluded it. A new top-level entry in
+            the manifest needs a line here; bin/check-package.php fails if it is missing.
         -->
         <zip destfile="${releasePath}">
             <fileset dir="." defaultexcludes="true">
-                <exclude name=".*"/>
-                <exclude name=".*/**"/>
-                <exclude name="bin/**"/>
-                <exclude name="build.xml"/>
-                <exclude name="CHANGELOG.md"/>
-                <exclude name="CLAUDE.md"/>
-                <exclude name="README.md"/>
-                <exclude name="LICENSE"/>
-                <exclude name="composer.json"/>
-                <exclude name="composer.lock"/>
-                <exclude name="vendor/**"/>
-                <exclude name="tests/**"/>
-                <exclude name="phpcs.xml.dist"/>
-                <exclude name="phpunit.xml.dist"/>
+                <include name="mod_dinkymetrics.xml"/>
+                <include name="LICENSE.txt"/>
+                <include name="language/**"/>
+                <include name="layouts/**"/>
+                <include name="media/**"/>
+                <include name="services/**"/>
+                <include name="src/**"/>
+                <include name="tmpl/**"/>
             </fileset>
         </zip>
 

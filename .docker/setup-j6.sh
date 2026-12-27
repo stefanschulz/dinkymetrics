@@ -15,8 +15,11 @@ export MSYS_NO_PATHCONV=1
 COMPOSE="docker compose -f docker-compose.j6.yml"
 J() { $COMPOSE exec -T joomla sh -c "$1"; }
 
-ZIP=$(ls -1 ../.releases/mod_dinkymetrics-*.zip 2>/dev/null | tail -1 || true)
-[ -n "$ZIP" ] || { echo "No package in .releases/ — run 'phing package' first." >&2; exit 1; }
+# The package of the version the manifest declares. The last name in the folder is not it:
+# "1.0.9" sorts after "1.0.10".
+VERSION=$(sed -n 's|^[[:space:]]*<version>\(.*\)</version>.*|\1|p' ../mod_dinkymetrics.xml)
+ZIP="../.releases/mod_dinkymetrics-$VERSION.zip"
+[ -f "$ZIP" ] || { echo "No $ZIP — run 'phing package' first." >&2; exit 1; }
 ZIP_NAME=$(basename "$ZIP")
 echo "==> package: $ZIP_NAME"
 
