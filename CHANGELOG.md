@@ -5,6 +5,8 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-27
+
 Counts can be lower than before: locked and other-language categories are left out, and so
 are featured articles whose featuring has ended. Links, number formats and editing figures
 work more reliably.
