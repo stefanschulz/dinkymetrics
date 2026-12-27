@@ -18,7 +18,8 @@
  *   a value that is already there.
  * - The animation writes to .mod-dinkymetrics__number and nothing else. Prefix and suffix
  *   live in their own elements so they are never touched, and the whole figure is spelled
- *   out once in aria-label so assistive technology reads it deterministically.
+ *   out once in aria-label so assistive technology reads it deterministically. role="img"
+ *   is there because a label on a span without a role may be ignored.
  *
  * @var  array                                   $figures  Resolved figures from the helper.
  * @var  \Joomla\Registry\Registry               $params   Module parameters.
@@ -86,6 +87,7 @@ $classes = rtrim('mod-dinkymetrics ' . $escape(trim((string) $params->get('modul
                       data-grouping="<?php echo $grouping ? '1' : '0'; ?>"
                       data-prefix="<?php echo $escape($figure['prefix']); ?>"
                       data-suffix="<?php echo $escape($figure['suffix']); ?>"
+                      role="img"
                       aria-label="<?php echo $escape($figure['aria']); ?>">
                     <?php // No whitespace between these three, or the number gets spaced out. ?>
                     <span class="mod-dinkymetrics__prefix" aria-hidden="true"><?php echo $escape($figure['prefix']); ?></span><!--

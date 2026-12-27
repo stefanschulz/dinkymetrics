@@ -20,6 +20,7 @@ work more reliably.
 
 ### Fixed
 
+- Each number carries `role="img"`, so that its spoken label with prefix and suffix is valid for screen readers; a template override should do the same.
 - A module taller than the window counts up even when "Visible share" asks for more than can ever be on screen.
 - The module's "Debug" option writes to `mod_dinkymetrics.php` in the log folder on its own; before, nothing arrived unless Joomla's debug logging was on too.
 - Without PHP's `intl` extension, `de-AT`, `de-CH`, `pt-PT` and negative Swedish numbers are formatted as browsers do, and the module no longer assumes a match for tags it has not been checked with.

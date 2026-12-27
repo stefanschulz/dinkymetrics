@@ -127,7 +127,7 @@ if the surrounding layout still moves.
     <li class="mod-dinkymetrics__item">
       <span class="mod-dinkymetrics__value"
             data-target="348" data-from="0" data-decimals="0" data-grouping="1"
-            data-prefix="≈" data-suffix="+" aria-label="≈ 348+">
+            data-prefix="≈" data-suffix="+" role="img" aria-label="≈ 348+">
         <span class="mod-dinkymetrics__prefix" aria-hidden="true">≈</span><!--
      --><span class="mod-dinkymetrics__number">348</span><!--
      --><span class="mod-dinkymetrics__suffix" aria-hidden="true">+</span>
