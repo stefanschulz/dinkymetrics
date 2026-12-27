@@ -36,6 +36,7 @@ const format = (value, locale, decimals, grouping) =>
   new Intl.NumberFormat(locale, {
     maximumFractionDigits: decimals,
     useGrouping: grouping,
+    signDisplay: 'negative',
   }).format(value);
 
 const codePoints = (s) =>

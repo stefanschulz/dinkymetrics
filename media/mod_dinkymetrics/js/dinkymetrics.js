@@ -69,6 +69,9 @@ const countUp = (value, options) => {
     formatter = new Intl.NumberFormat(options.locale, {
       maximumFractionDigits: decimals,
       useGrouping: value.dataset.grouping !== '0',
+      // Like the server: what rounds to zero carries no minus sign. A browser too old
+      // for this value throws, and the printed figure simply stays.
+      signDisplay: 'negative',
     });
   } catch (error) {
     // An unusable locale tag: the printed value stays, which is the correct one anyway.

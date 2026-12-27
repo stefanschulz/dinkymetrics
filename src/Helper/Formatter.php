@@ -128,6 +128,11 @@ final class Formatter
      */
     public function format(int|float $value): string
     {
+        // A value that rounds to zero has no sign left to show: -0.4 is "0", not "-0".
+        if (round($value, max(0, $this->decimals)) == 0) {
+            $value = 0;
+        }
+
         if ($this->formatter !== null) {
             $formatted = $this->formatter->format($value);
 

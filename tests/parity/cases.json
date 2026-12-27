@@ -306,5 +306,33 @@
     "decimals": 1,
     "grouping": true,
     "expected": "\u22121\u00a0234,5"
+  },
+  {
+    "value": -0.4,
+    "locale": "en-GB",
+    "decimals": 0,
+    "grouping": true,
+    "expected": "0"
+  },
+  {
+    "value": -0.6,
+    "locale": "en-GB",
+    "decimals": 0,
+    "grouping": true,
+    "expected": "-1"
+  },
+  {
+    "value": -0.04,
+    "locale": "de-DE",
+    "decimals": 1,
+    "grouping": true,
+    "expected": "0"
+  },
+  {
+    "value": -0.4,
+    "locale": "sv-SE",
+    "decimals": 0,
+    "grouping": true,
+    "expected": "0"
   }
 ]
