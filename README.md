@@ -107,9 +107,8 @@ goes wrong, the right figure is on screen.
 It starts either when the module scrolls into view or right after the page loads, runs for
 a configurable duration with one of three easings, and counts each figure exactly once.
 
-Visitors whose system asks for reduced motion never get the animation. That is
-unconditional — the **Respect reduced motion** switch can only turn the animation off for
-everyone as well, never force it on someone who asked for less movement.
+Visitors whose system asks for reduced motion never get the animation; no setting can
+force it on them. To switch it off for everyone, set **Count up** to *No*.
 
 **Layout shift:** a number growing from 0 to 1,400 gets wider as it counts. The module
 does not prevent that, because a fix depends on the site's typography. The bundled

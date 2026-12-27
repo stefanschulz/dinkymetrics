@@ -1030,6 +1030,15 @@ Upgrade-Installation aus dem frisch gebauten Paket bestätigt.
 
 ---
 
+## Nach 1.0.0: Schalter „Reduzierte Bewegung beachten" entfernt
+
+Entscheidung des Maintainers vom 2026-12-27, Abweichung vom Pflichtenheft: Den Parameter
+`respect_reduced_motion` gibt es nicht mehr. Die Systemeinstellung gewinnt weiterhin immer
+(Prüfung in `start()`); der Schalter selbst wurde nie ausgewertet, und zum Abschalten für
+alle gibt es „Hochzählen = Nein". Gespeicherte Werte in bestehenden Modulen stören nicht.
+
+---
+
 ## v1.1+ (nicht jetzt)
 
 Weitere Quellen über `resolve()` (`#__users`, `#__contact_details`, Tags,

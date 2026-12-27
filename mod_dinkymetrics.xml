@@ -285,18 +285,6 @@
                        step="any"
                        showon="animate:yes"/>
 
-                <field name="respect_reduced_motion"
-                       type="radio"
-                       layout="joomla.form.field.radio.switcher"
-                       label="MOD_DINKYMETRICS_PARAM_RESPECT_REDUCED_MOTION_LABEL"
-                       description="MOD_DINKYMETRICS_PARAM_RESPECT_REDUCED_MOTION_DESC"
-                       default="yes"
-                       validate="options"
-                       showon="animate:yes">
-                    <option value="no">JNO</option>
-                    <option value="yes">JYES</option>
-                </field>
-
             </fieldset>
 
             <fieldset name="figures_format" label="MOD_DINKYMETRICS_FIELDSET_FORMAT">

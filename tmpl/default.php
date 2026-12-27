@@ -60,7 +60,9 @@ if ($animate) {
 // the page instead of drifting a digit away from it.
 $raw = static fn ($value): string => number_format((float) $value, $decimals, '.', '');
 
-$classes = 'mod-dinkymetrics' . $escape($params->get('moduleclass_sfx', ''));
+// The "Module Class" field is taken as a class of its own, with or without a leading space:
+// glued to the base class it would take away the selector both the CSS and the script use.
+$classes = rtrim('mod-dinkymetrics ' . $escape(trim((string) $params->get('moduleclass_sfx', ''))));
 ?>
 <div class="<?php echo $classes; ?>"
     <?php if ($animate) : ?>

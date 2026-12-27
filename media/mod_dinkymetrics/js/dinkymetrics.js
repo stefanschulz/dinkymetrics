@@ -152,9 +152,8 @@ const initInstance = (root) => {
 };
 
 const start = () => {
-  // Binding, and deliberately not tied to the module's own "respect reduced motion"
-  // parameter: that switch may only ever turn the animation off for everyone, never
-  // force it on someone who asked their system for less movement.
+  // Binding, and deliberately not a module setting: nothing may force the animation on
+  // someone who asked their system for less movement.
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     return;
   }

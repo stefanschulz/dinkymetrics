@@ -13,6 +13,10 @@ articles whose featuring has ended are no longer counted.
 - Unless restricted items are counted, "Number of articles" leaves out articles in categories the visitor may not see, and "Number of categories" leaves out those categories.
 - On multilingual sites, "Number of categories" counts only categories in the current language or for all languages.
 
+### Removed
+
+- The "Respect reduced motion" switch, which had no effect. Visitors who ask for reduced motion still never see the animation.
+
 ### Fixed
 
 - "Featured only" and "Featured excluded" honour the start and finish date of the featuring when the status is "Published".
@@ -20,6 +24,7 @@ articles whose featuring has ended are no longer counted.
 - Internal links with several parameters arrive intact: `&` is no longer escaped twice. A template override that prints `href` has to escape it itself, as the shipped layout does.
 - Links such as `javascript:///…` or `vbscript:` no longer pass the address check, and `//host/path` counts as an external link.
 - Web addresses containing umlauts or other non-ASCII characters are linked instead of silently dropped; a rejected link is now written to the debug log.
+- A "Module Class" entered without a leading space no longer switches off layout and animation. It is now a class of its own: adapt custom CSS written for the joined name, such as `.mod-dinkymetricsmy-class`.
 
 ## [1.0.0] - 2026-11-06
 
