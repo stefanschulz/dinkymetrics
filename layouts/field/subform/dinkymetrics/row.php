@@ -54,7 +54,10 @@ $titleId  = $modalId . '-title';
                 <span class="icon-arrows-alt" aria-hidden="true"></span>
             </button>
         <?php endif; ?>
-        <div class="dinkymetrics-figure__info">
+        <div class="dinkymetrics-figure__info"
+            data-no-caption="<?php echo $this->escape(Text::_('MOD_DINKYMETRICS_FIGURE_SUMMARY_NO_LABEL')); ?>"
+            data-no-value="<?php echo $this->escape(Text::_('MOD_DINKYMETRICS_FIGURE_SUMMARY_NO_VALUE')); ?>"
+            data-no-date="<?php echo $this->escape(Text::_('MOD_DINKYMETRICS_FIGURE_SUMMARY_YEARS_SINCE_NO_DATE')); ?>">
             <span class="dinkymetrics-figure__caption"><?php echo $this->escape($summary['caption']); ?></span>
             <span class="dinkymetrics-figure__source text-body-secondary"><?php echo $this->escape($summary['source']); ?></span>
             <?php if ($summary['detail'] !== '') : ?>
@@ -66,6 +69,10 @@ $titleId  = $modalId . '-title';
                     <span class="icon-link" aria-hidden="true"></span>
                 </span>
             <?php endif; ?>
+            <span class="dinkymetrics-figure__invalid badge bg-danger" hidden>
+                <span class="icon-exclamation-triangle" aria-hidden="true"></span>
+                <?php echo Text::_('MOD_DINKYMETRICS_FIGURE_INVALID'); ?>
+            </span>
         </div>
         <div class="dinkymetrics-figure__actions">
             <?php if (!empty($buttons['move'])) : ?>

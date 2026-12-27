@@ -19,6 +19,8 @@ articles whose featuring has ended are no longer counted.
 
 ### Fixed
 
+- After a rejected save, the figures with invalid fields are marked and the first one's dialog opens.
+- Row summaries and dialog titles follow edits, including emptied fields, and new rows no longer share a dialog title ID.
 - "Featured only" and "Featured excluded" honour the start and finish date of the featuring when the status is "Published".
 - Category counts for contacts, news feeds and banners no longer drop to 0 when an article parent category was picked before the component was switched.
 - Internal links with several parameters arrive intact: `&` is no longer escaped twice. A template override that prints `href` has to escape it itself, as the shipped layout does.

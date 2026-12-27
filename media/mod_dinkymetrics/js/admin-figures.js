@@ -6,7 +6,7 @@
  * @license     GNU General Public License version 3 or later; see LICENSE.txt
  * @link        https://www.the-loom.de
  *
- * Two small, unrelated jobs for the Figures list's admin edit screen:
+ * Three small jobs for the Figures list's admin edit screen:
  *
  * 1. Keep a row's one-line summary in step with what was just edited in its modal.
  *    Presentation only: mirrors src/Field/FigureSummary.php's wording, but reads
@@ -22,6 +22,10 @@
  *    data-bs-target. Its own "subform-row-add" event fires after that renaming has
  *    already happened, so by the time it reaches us the row's real group name
  *    (row.dataset.group) is already correct — we only need to copy it onto the modal.
+ *
+ * 3. After a rejected save, show which rows hold the fields Joomla objects to and open
+ *    the first of them: the fields sit in closed dialogs, where its own marking is
+ *    invisible.
  */
 
 ((doc) => {
@@ -44,6 +48,9 @@
     return prefix || suffix ? `${prefix} ${text}${suffix}`.trim() : text;
   };
 
+  // The wording for empty values, translated by the server (see the row layout).
+  const texts = (row) => row.querySelector('.dinkymetrics-figure__info')?.dataset ?? {};
+
   /**
    * @param {HTMLElement} row  The .dinkymetrics-figure wrapper.
    * @returns {{caption: string, sourceText: string, detail: string}}
@@ -57,7 +64,7 @@
       case 'years_since': {
         const date = value(row, '[date]');
         const unit = optionText(row, '[unit]');
-        detail = date ? `${date} (${unit})` : unit;
+        detail = date ? `${date} (${unit})` : (texts(row).noDate ?? '%1$s').replace('%1$s', unit);
         break;
       }
 
@@ -77,11 +84,11 @@
 
       default: {
         const literal = value(row, '[value]');
-        detail = literal ? withPrefixSuffix(row, literal) : '';
+        detail = literal ? withPrefixSuffix(row, literal) : texts(row).noValue ?? '';
       }
     }
 
-    return { caption: value(row, '[label]'), sourceText, detail };
+    return { caption: value(row, '[label]') || (texts(row).noCaption ?? ''), sourceText, detail };
   };
 
   /**
@@ -96,6 +103,12 @@
 
     if (captionEl && caption) {
       captionEl.textContent = caption;
+
+      const title = row.querySelector('.dinkymetrics-figure__modal .modal-title');
+
+      if (title) {
+        title.textContent = caption;
+      }
     }
 
     if (sourceEl && sourceText) {
@@ -114,6 +127,82 @@
     }
   };
 
+  const invalidField = (row) => row.querySelector('input.invalid, select.invalid, textarea.invalid');
+
+  const isFlagged = (row) => row.classList.contains('dinkymetrics-figure--invalid');
+
+  /**
+   * @param {HTMLElement} row  The .dinkymetrics-figure wrapper.
+   * @returns {boolean}  Whether the row holds a field Joomla has marked as invalid.
+   */
+  const flagRow = (row) => {
+    const invalid = invalidField(row) !== null;
+    const flag = row.querySelector('.dinkymetrics-figure__invalid');
+
+    row.classList.toggle('dinkymetrics-figure--invalid', invalid);
+
+    if (flag) {
+      flag.hidden = !invalid;
+    }
+
+    return invalid;
+  };
+
+  const showInvalidRows = () => {
+    const [first] = [...doc.querySelectorAll('.dinkymetrics-figure')].filter(flagRow);
+
+    if (!first) {
+      return;
+    }
+
+    const modal = first.querySelector('.dinkymetrics-figure__modal');
+    const invalid = invalidField(first);
+    const focus = () => {
+      invalid.focus();
+      // Joomla clears its marking on focus; put it back so the reason stays visible.
+      doc.formvalidator.validate(invalid);
+    };
+
+    // A dialog cannot show while the tab around it is hidden.
+    const pane = first.closest('joomla-tab-element, .tab-pane');
+
+    if (pane) {
+      doc.querySelector(`[role="tab"][aria-controls="${pane.id}"]`)?.click();
+    }
+
+    if (modal.classList.contains('show')) {
+      focus();
+    } else {
+      modal.addEventListener('shown.bs.modal', focus, { once: true });
+      first.querySelector('.dinkymetrics-figure__edit').click();
+    }
+  };
+
+  // Joomla's validator marks fields but fires no event, so wrap the call every save
+  // goes through. It only exists once all scripts have run.
+  const watchValidation = () => {
+    const validator = doc.formvalidator;
+
+    if (!validator || !doc.querySelector('.dinkymetrics-figures')) {
+      return;
+    }
+
+    const isValid = validator.isValid.bind(validator);
+
+    validator.isValid = (form) => {
+      const valid = isValid(form);
+      showInvalidRows();
+
+      return valid;
+    };
+  };
+
+  if (doc.readyState === 'complete') {
+    watchValidation();
+  } else {
+    window.addEventListener('load', watchValidation);
+  }
+
   // No click handler for .group-move-up/.group-move-down here: joomla-field-subform.js
   // already wires them up itself. Its selectors are built at runtime as
   // `${buttonMove}-up` / `${buttonMove}-down` (see setUpDragSort() near the end of that
@@ -126,8 +215,16 @@
   doc.addEventListener('hidden.bs.modal', (event) => {
     const row = event.target.closest?.('.dinkymetrics-figure');
 
-    if (row) {
-      refreshSummary(row);
+    if (!row) {
+      return;
+    }
+
+    refreshSummary(row);
+
+    // Re-check a flagged row once its dialog is closed, so a corrected one is cleared.
+    if (isFlagged(row)) {
+      row.querySelectorAll('input, select, textarea').forEach((input) => doc.formvalidator.validate(input));
+      flagRow(row);
     }
   });
 
@@ -148,6 +245,13 @@
     const modalId = `dm-modal-${row.dataset.group}`;
     modal.id = modalId;
     trigger.setAttribute('data-bs-target', `#${modalId}`);
+
+    const title = modal.querySelector('.modal-title');
+
+    if (title) {
+      title.id = `${modalId}-title`;
+      modal.setAttribute('aria-labelledby', title.id);
+    }
 
     // The new row is empty; go straight to editing it rather than showing a blank
     // summary line that the editor would have to click into anyway.

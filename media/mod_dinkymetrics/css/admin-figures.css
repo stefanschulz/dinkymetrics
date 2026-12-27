@@ -36,6 +36,11 @@
     padding: 0.4rem 0.6rem;
 }
 
+/* A rejected save: the badge says it in words, the border helps to find it. */
+.dinkymetrics-figure--invalid .dinkymetrics-figure__row {
+    border-color: var(--danger, #c52827) !important;
+}
+
 .dinkymetrics-figure__handle {
     flex: 0 0 auto;
     padding: 0.25rem 0.4rem;
