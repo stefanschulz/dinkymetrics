@@ -41,12 +41,12 @@ dinkymetrics/
 │       └── LinkTarget.php            # Internal, external or no link at all (pure)
 ├── layouts/field/subform/
 │   ├── dinkymetrics.php              # Figures subform wrapper (admin edit screen only)
-│   └── dinkymetrics/row.php          # One row: collapsed summary, <details> for the full fields
+│   └── dinkymetrics/row.php          # One row: one-line summary, a dialog for the full fields
 ├── tmpl/default.php                  # The markup contract; overridable per template
 ├── media/mod_dinkymetrics/
 │   ├── joomla.asset.json             # Declares mod_dinkymetrics.{style,script,admin-figures}
 │   ├── css/{dinkymetrics,admin-figures}.css   # Site (opt-in, no colours) / admin edit screen
-│   └── js/{dinkymetrics,admin-figures}.js     # The count-up / keeps a collapsed row's summary in step
+│   └── js/{dinkymetrics,admin-figures}.js     # The count-up / row summaries and marking after a rejected save
 ├── language/{en-GB,de-DE}/           # mod_dinkymetrics.ini (+ .sys.ini)
 ├── tests/
 │   ├── Unit/                         # Formatter, Elapsed, LinkTarget; no Joomla needed

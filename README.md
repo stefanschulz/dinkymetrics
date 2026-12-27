@@ -150,8 +150,10 @@ This is the contract the stylesheet and the animation rely on:
   become a link; anything else leaves the figure unlinked.
 - Rows without a caption, or whose value cannot be worked out, are skipped. With no
   figures at all the module renders nothing — not even an empty wrapper.
-- The animation attributes are only present on instances that actually animate, so a page
-  can mix animated and static instances with one shared script.
+- The animation attributes on the outer element (`data-trigger` and the rest) are only
+  present on instances that actually animate, so a page can mix animated and static
+  instances with one shared script. The per-figure values such as `data-target` and
+  `data-from` are always there.
 
 **Own markup:** copy `tmpl/default.php` to
 `templates/<your-template>/html/mod_dinkymetrics/default.php` and edit it there. The values

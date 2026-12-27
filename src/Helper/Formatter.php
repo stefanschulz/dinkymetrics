@@ -20,7 +20,7 @@ namespace TheLoom\Module\DinkyMetrics\Site\Helper;
  *
  * The contract this class has to honour is parity: for the same value, locale, number
  * of decimals and grouping flag it must produce exactly what
- * Intl.NumberFormat(locale, {minimumFractionDigits, maximumFractionDigits, useGrouping})
+ * Intl.NumberFormat(locale, {maximumFractionDigits, useGrouping, signDisplay: 'negative'})
  * produces in the browser, because the count-up animation ends by writing the browser's
  * own formatting into an element whose server-rendered content was written here. Any
  * difference would show up as the number visibly changing when the animation finishes.

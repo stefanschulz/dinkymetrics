@@ -12,10 +12,11 @@
  * scoped under .mod-dinkymetrics, because template rules like Cassiopeia's
  * `.com-content-article ul { overflow: hidden }` outrank a bare element selector.
  *
- * A site that would rather style the markup itself can drop this file entirely:
- *
- *   $wa = Factory::getApplication()->getDocument()->getWebAssetManager();
- *   $wa->disableStyle('mod_dinkymetrics.style');
+ * A site that would rather style the markup itself can drop this file entirely. The module
+ * enables it while it renders, so it has to be disabled after that: from
+ * onBeforeCompileHead in a system plugin, guarded by $wa->assetExists(). Called straight
+ * from a template file the asset is not registered yet and the call throws.
+ * "Own styling" in the README has the code.
  */
 
 .mod-dinkymetrics .mod-dinkymetrics__list {

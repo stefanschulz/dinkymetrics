@@ -69,7 +69,8 @@ caption each — with an optional count-up animation.
   engines and for screen readers.
 - Overridable per template under `html/mod_dinkymetrics/default.php`.
 - A small opt-in stylesheet — a centred flex row, no colours, no font sizes —
-  that a site can switch off with `$wa->disableStyle('mod_dinkymetrics.style')`.
+  that a site can switch off with `$wa->disableStyle('mod_dinkymetrics.style')`
+  from `onBeforeCompileHead`, guarded by `assetExists()` (see the README).
 
 **Animation**
 - Counts up when the module scrolls into view or right after the page loads, with
@@ -79,8 +80,9 @@ caption each — with an optional count-up animation.
   is set to.
 - The tween ends by restoring the server's own string, so the number cannot drift
   by a rounding step.
-- Instances that do not animate carry no animation attributes, so one page can mix
-  animated and static instances with a single shared script.
+- Instances that do not animate carry no animation attributes on their outer
+  element, so one page can mix animated and static instances with a single shared
+  script.
 
 **Numbers**
 - Thousands grouping, decimal places and a number format that follows the site
