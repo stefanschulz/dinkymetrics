@@ -134,6 +134,38 @@ final class FormatterTest extends TestCase
         $this->assertSame($expected, Formatter::normaliseLocale($raw));
     }
 
+    /**
+     * Without intl "exact" is a claim about a checked tag, never about a language: it may
+     * only be made where cases.json holds a case for that very tag.
+     */
+    public function testOnlyCheckedTagsAreExactWithoutIntl(): void
+    {
+        if (\extension_loaded('intl')) {
+            $this->markTestSkipped('with intl every tag is exact');
+        }
+
+        $cases   = json_decode((string) file_get_contents(__DIR__ . '/../parity/cases.json'), true);
+        $checked = array_unique(array_column($cases, 'locale'));
+        $claimed = array_keys(
+            (new \ReflectionClassConstant(Formatter::class, 'CHECKED_SEPARATORS'))->getValue()
+        );
+
+        $this->assertSame([], array_values(array_diff($claimed, $checked)));
+
+        foreach (['de-CH', 'de-LI', 'en-IN', 'en-ZA', 'es-MX', 'fr-CA', 'fr-CH', 'it-CH'] as $tag) {
+            $this->assertFalse((new Formatter($tag, 1, true))->isExact(), $tag);
+        }
+    }
+
+    public function testSwissGermanFallbackSeparators(): void
+    {
+        if (\extension_loaded('intl')) {
+            $this->markTestSkipped('ICU decides, and its grouping mark differs between versions');
+        }
+
+        $this->assertSame("12'345.5", (new Formatter('de-CH', 1, true))->format(12345.5));
+    }
+
     public function testIsExactReportsWhetherServerAndBrowserAgree(): void
     {
         $this->assertTrue(

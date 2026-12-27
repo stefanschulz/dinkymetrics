@@ -229,5 +229,82 @@
     "decimals": 2,
     "grouping": true,
     "expected": "1.234,1"
+  },
+  {
+    "value": 12345.5,
+    "locale": "de-AT",
+    "decimals": 1,
+    "grouping": true,
+    "expected": "12\u00a0345,5"
+  },
+  {
+    "value": 12345.5,
+    "locale": "es-ES",
+    "decimals": 1,
+    "grouping": true,
+    "expected": "12.345,5"
+  },
+  {
+    "value": 12345.5,
+    "locale": "it-IT",
+    "decimals": 1,
+    "grouping": true,
+    "expected": "12.345,5"
+  },
+  {
+    "value": 12345.5,
+    "locale": "nl-NL",
+    "decimals": 1,
+    "grouping": true,
+    "expected": "12.345,5"
+  },
+  {
+    "value": 12345.5,
+    "locale": "pt-BR",
+    "decimals": 1,
+    "grouping": true,
+    "expected": "12.345,5"
+  },
+  {
+    "value": 12345.5,
+    "locale": "pt-PT",
+    "decimals": 1,
+    "grouping": true,
+    "expected": "12\u00a0345,5"
+  },
+  {
+    "value": 12345.5,
+    "locale": "da-DK",
+    "decimals": 1,
+    "grouping": true,
+    "expected": "12.345,5"
+  },
+  {
+    "value": 12345.5,
+    "locale": "cs-CZ",
+    "decimals": 1,
+    "grouping": true,
+    "expected": "12\u00a0345,5"
+  },
+  {
+    "value": 1400,
+    "locale": "de-AT",
+    "decimals": 0,
+    "grouping": true,
+    "expected": "1\u00a0400"
+  },
+  {
+    "value": 1400,
+    "locale": "pt-PT",
+    "decimals": 0,
+    "grouping": true,
+    "expected": "1\u00a0400"
+  },
+  {
+    "value": -1234.5,
+    "locale": "sv-SE",
+    "decimals": 1,
+    "grouping": true,
+    "expected": "\u22121\u00a0234,5"
   }
 ]

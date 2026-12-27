@@ -42,24 +42,51 @@ namespace TheLoom\Module\DinkyMetrics\Site\Helper;
 final class Formatter
 {
     /**
-     * Decimal and grouping separators per language, for the no-intl fallback.
-     *
-     * Deliberately short: these are the conventions this module has been checked
-     * against. Everything else falls back to the English pattern, which is why
-     * isExact() exists.
+     * Decimal and grouping separators of the tags the no-intl fallback has been checked
+     * for against Intl.NumberFormat: each has its case in tests/parity/cases.json. Only
+     * these count as exact, see isExact().
      */
-    private const FALLBACK_SEPARATORS = [
-        'de' => [',', '.'],
-        'en' => ['.', ','],
-        'es' => [',', '.'],
-        'it' => [',', '.'],
-        'nl' => [',', '.'],
-        'pt' => [',', '.'],
-        'da' => [',', '.'],
-        'fr' => [',', "\u{202F}"],
-        'sv' => [',', "\u{00A0}"],
-        'pl' => [',', "\u{00A0}"],
-        'cs' => [',', "\u{00A0}"],
+    private const CHECKED_SEPARATORS = [
+        'cs-CZ' => [',', "\u{00A0}"],
+        'da-DK' => [',', '.'],
+        'de'    => [',', '.'],
+        'de-AT' => [',', "\u{00A0}"],
+        'de-DE' => [',', '.'],
+        'en'    => ['.', ','],
+        'en-GB' => ['.', ','],
+        'en-US' => ['.', ','],
+        'es-ES' => [',', '.'],
+        'fr-FR' => [',', "\u{202F}"],
+        'it-IT' => [',', '.'],
+        'nl-NL' => [',', '.'],
+        'pl-PL' => [',', "\u{00A0}"],
+        'pt-BR' => [',', '.'],
+        'pt-PT' => [',', "\u{00A0}"],
+        'sv-SE' => [',', "\u{00A0}"],
+    ];
+
+    /**
+     * The best guess for every other tag, by language. Swiss German has its own entry
+     * but cannot be checked: ICU versions disagree about its grouping mark.
+     */
+    private const GUESSED_SEPARATORS = [
+        'de-CH' => ['.', "'"],
+        'de'    => [',', '.'],
+        'en'    => ['.', ','],
+        'es'    => [',', '.'],
+        'it'    => [',', '.'],
+        'nl'    => [',', '.'],
+        'pt'    => [',', '.'],
+        'da'    => [',', '.'],
+        'fr'    => [',', "\u{202F}"],
+        'sv'    => [',', "\u{00A0}"],
+        'pl'    => [',', "\u{00A0}"],
+        'cs'    => [',', "\u{00A0}"],
+    ];
+
+    /** Languages that write a negative number with something other than "-". */
+    private const MINUS_SIGNS = [
+        'sv' => "\u{2212}",
     ];
 
     private const DEFAULT_SEPARATORS = ['.', ','];
@@ -119,22 +146,23 @@ final class Formatter
         $trimmed  = str_contains($rounded, '.') ? rtrim(rtrim($rounded, '0'), '.') : $rounded;
         $decimals = str_contains($trimmed, '.') ? \strlen($trimmed) - strpos($trimmed, '.') - 1 : 0;
 
-        return number_format((float) $trimmed, $decimals, $decimalPoint, $this->grouping ? $thousandsSeparator : '');
+        $plain = number_format((float) $trimmed, $decimals, $decimalPoint, $this->grouping ? $thousandsSeparator : '');
+        $minus = self::MINUS_SIGNS[self::language($this->locale)] ?? '-';
+
+        return $minus !== '-' && str_starts_with($plain, '-') ? $minus . substr($plain, 1) : $plain;
     }
 
     /**
      * Whether this instance formats exactly like the browser will.
      *
-     * False means the intl extension is missing and the locale is not one of the
-     * conventions the fallback knows, so server and client output may differ in the
-     * separators. The caller is expected to log that once, not to change behaviour.
+     * False means the intl extension is missing and the fallback has not been checked
+     * for this very tag, so server and client output may differ in the separators. The caller is expected to log that once, not to change behaviour.
      *
      * @return  bool
      */
     public function isExact(): bool
     {
-        return $this->formatter !== null
-            || isset(self::FALLBACK_SEPARATORS[self::language($this->locale)]);
+        return $this->formatter !== null || isset(self::CHECKED_SEPARATORS[$this->locale]);
     }
 
     /**
@@ -185,7 +213,10 @@ final class Formatter
      */
     private static function fallbackSeparators(string $locale): array
     {
-        return self::FALLBACK_SEPARATORS[self::language($locale)] ?? self::DEFAULT_SEPARATORS;
+        return self::CHECKED_SEPARATORS[$locale]
+            ?? self::GUESSED_SEPARATORS[$locale]
+            ?? self::GUESSED_SEPARATORS[self::language($locale)]
+            ?? self::DEFAULT_SEPARATORS;
     }
 
     /**

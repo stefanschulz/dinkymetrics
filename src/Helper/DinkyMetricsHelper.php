@@ -92,7 +92,7 @@ class DinkyMetricsHelper implements DatabaseAwareInterface
             $this->log(
                 $params,
                 sprintf(
-                    'The intl extension is missing and "%s" is not in the fallback table; '
+                    'The intl extension is missing and the fallback is not checked for "%s"; '
                     . 'the server and the browser may format numbers differently.',
                     $locale
                 ),
