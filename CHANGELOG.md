@@ -8,6 +8,9 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 ### Fixed
 
 - Category counts for contacts, news feeds and banners no longer drop to 0 when an article parent category was picked before the component was switched.
+- Internal links with several parameters arrive intact: `&` is no longer escaped twice. A template override that prints `href` has to escape it itself, as the shipped layout does.
+- Links such as `javascript:///…` or `vbscript:` no longer pass the address check, and `//host/path` counts as an external link.
+- Web addresses containing umlauts or other non-ASCII characters are linked instead of silently dropped; a rejected link is now written to the debug log.
 
 ## [1.0.0] - 2026-11-06
 

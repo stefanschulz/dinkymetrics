@@ -34,10 +34,11 @@ dinkymetrics/
 │   │   ├── DinkyfiguresField.php     # SubformField subclass; ships its own layout (see layouts/ below)
 │   │   └── FigureSummary.php         # Builds the one-line row summary for the admin edit screen
 │   └── Helper/
-│       ├── DinkyMetricsHelper.php    # getFigures() orchestration, resolve() switch, link validation, logging
+│       ├── DinkyMetricsHelper.php    # getFigures() orchestration, resolve() switch, link routing, logging
 │       ├── Counter.php               # The two COUNT(*) queries — nested sets, dates, access, featured
 │       ├── Formatter.php             # Number → string, ICU with a no-intl fallback (pure)
-│       └── Elapsed.php               # Date parsing and whole-unit differences (pure)
+│       ├── Elapsed.php               # Date parsing and whole-unit differences (pure)
+│       └── LinkTarget.php            # Internal, external or no link at all (pure)
 ├── layouts/field/subform/
 │   ├── dinkymetrics.php              # Figures subform wrapper (admin edit screen only)
 │   └── dinkymetrics/row.php          # One row: collapsed summary, <details> for the full fields
@@ -48,7 +49,7 @@ dinkymetrics/
 │   └── js/{dinkymetrics,admin-figures}.js     # The count-up / keeps a collapsed row's summary in step
 ├── language/{en-GB,de-DE}/           # mod_dinkymetrics.ini (+ .sys.ini)
 ├── tests/
-│   ├── Unit/                         # Formatter + Elapsed, no Joomla needed
+│   ├── Unit/                         # Formatter, Elapsed, LinkTarget; no Joomla needed
 │   ├── Integration/counts.php        # The counting queries against the .docker fixtures
 │   └── parity/                       # cases.json + parity.mjs — server ↔ browser formatting
 ├── bin/                              # check-version, check-language, check-package, ci-seed-joomla.sh

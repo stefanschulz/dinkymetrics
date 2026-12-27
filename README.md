@@ -138,14 +138,16 @@ This is the contract the stylesheet and the animation rely on:
   up an intermediate value of the count-up.
 - The animated region is **not** a live region — intermediate values are not announced.
 - A linked figure is a real `<a>`; internal targets are routed by Joomla, external ones
-  get `rel="noopener noreferrer"`.
+  get `rel="noopener noreferrer"`. Only addresses on the site, `http`, `https` and `mailto`
+  become a link; anything else leaves the figure unlinked.
 - Rows without a caption, or whose value cannot be worked out, are skipped. With no
   figures at all the module renders nothing — not even an empty wrapper.
 - The animation attributes are only present on instances that actually animate, so a page
   can mix animated and static instances with one shared script.
 
 **Own markup:** copy `tmpl/default.php` to
-`templates/<your-template>/html/mod_dinkymetrics/default.php` and edit it there.
+`templates/<your-template>/html/mod_dinkymetrics/default.php` and edit it there. The values
+arrive unescaped, `href` included: escape them as the shipped layout does.
 
 **Own styling:** the bundled stylesheet is a centred flex row and nothing else — no
 colours, no font sizes. There are two ways to do without it.

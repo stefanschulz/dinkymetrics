@@ -118,7 +118,16 @@ class DinkyMetricsHelper implements DatabaseAwareInterface
             $prefix    = (string) ($row['prefix'] ?? '');
             $suffix    = (string) ($row['suffix'] ?? '');
             $formatted = $formatter->format($value);
-            $link      = $this->resolveLink((string) ($row['link'] ?? ''));
+            $target    = trim((string) ($row['link'] ?? ''));
+            $link      = $this->resolveLink($target);
+
+            if ($target !== '' && $link['href'] === null) {
+                $this->log(
+                    $params,
+                    sprintf('Figure "%s" has no link: its target is not a linkable address.', $label),
+                    Log::WARNING
+                );
+            }
 
             $figures[] = [
                 'label'     => $label,
@@ -314,32 +323,13 @@ class DinkyMetricsHelper implements DatabaseAwareInterface
         $none = ['href' => null, 'external' => false];
         $link = trim($raw);
 
-        if ($link === '') {
-            return $none;
-        }
-
-        $scheme = strtolower((string) parse_url($link, PHP_URL_SCHEME));
-
-        if ($scheme === '') {
-            // Relative: an index.php?… route, or a path on this site. Any raw whitespace
-            // means this was never a URL — a real path would carry %20 — and routing it
-            // anyway would produce a broken link instead of no link.
-            if (preg_match('/\s/', $link)) {
-                return $none;
-            }
-
-            return ['href' => Route::_($link), 'external' => false];
-        }
-
-        if (!\in_array($scheme, ['http', 'https', 'mailto'], true)) {
-            return $none;
-        }
-
-        if ($scheme !== 'mailto' && !filter_var($link, FILTER_VALIDATE_URL)) {
-            return $none;
-        }
-
-        return ['href' => $link, 'external' => true];
+        return match (LinkTarget::classify($link)) {
+            // Unescaped: the layout escapes every href, and a second pass would turn
+            // "&" into "&amp;amp;".
+            LinkTarget::INTERNAL => ['href' => Route::_($link, false), 'external' => false],
+            LinkTarget::EXTERNAL => ['href' => $link, 'external' => true],
+            default              => $none,
+        };
     }
 
     /**
