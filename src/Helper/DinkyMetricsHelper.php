@@ -47,6 +47,9 @@ class DinkyMetricsHelper implements DatabaseAwareInterface
 
     private const LOG_CATEGORY = 'mod_dinkymetrics';
 
+    /** Whether this request has registered the module's log file. */
+    private static bool $loggerAdded = false;
+
     /**
      * @param   array  $config  Configuration passed in by the helper factory.
      */
@@ -372,6 +375,13 @@ class DinkyMetricsHelper implements DatabaseAwareInterface
     {
         if ((int) $params->get('debug', 0) !== 1) {
             return;
+        }
+
+        // Joomla only writes what some logger is registered for, and unless its own
+        // debug logging is on there is none for this category.
+        if (!self::$loggerAdded) {
+            Log::addLogger(['text_file' => self::LOG_CATEGORY . '.php'], Log::ALL, [self::LOG_CATEGORY]);
+            self::$loggerAdded = true;
         }
 
         Log::add($message, $priority, self::LOG_CATEGORY);

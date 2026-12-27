@@ -76,8 +76,11 @@ Server and browser must format identically, or a figure would visibly change whe
 animation finishes. The module uses PHP's `intl` extension, which is the same ICU
 implementation the browser's `Intl.NumberFormat` uses. **Without `intl`** a small fallback
 covers the common European conventions; for anything else the separators may differ from
-the browser's, and the module writes a warning to its log. Installing `intl` is
-recommended — Joomla asks for it anyway.
+the browser's. Installing `intl` is recommended — Joomla asks for it anyway.
+
+With the module's **Debug** option on, it notes such a case, as well as skipped figures and
+rejected links, in `mod_dinkymetrics.php` in Joomla's log folder. No other Joomla setting
+is needed.
 
 ## Access levels and caching
 

@@ -20,6 +20,7 @@ articles whose featuring has ended are no longer counted.
 ### Fixed
 
 - A module taller than the window counts up even when "Visible share" asks for more than can ever be on screen.
+- The module's "Debug" option writes to `mod_dinkymetrics.php` in the log folder on its own; before, nothing arrived unless Joomla's debug logging was on too.
 - After a rejected save, the figures with invalid fields are marked and the first one's dialog opens.
 - Row summaries and dialog titles follow edits, including emptied fields, and new rows no longer share a dialog title ID.
 - "Featured only" and "Featured excluded" honour the start and finish date of the featuring when the status is "Published".
@@ -90,7 +91,7 @@ caption each — with an optional count-up animation.
 - Server and browser formatting are pinned to each other, including the
   half-away-from-zero rounding that `Intl.NumberFormat` uses and ICU does not.
   Without the `intl` extension a fallback covers the common European conventions
-  and logs a warning for anything else.
+  and, with the module's Debug option on, logs a warning for anything else.
 
 **Caching**
 - Figures resolve through Joomla's module cache. The key covers the module, its
