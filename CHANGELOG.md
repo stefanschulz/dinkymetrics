@@ -5,8 +5,9 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-Counts can now be lower than before: locked categories, categories in other languages and
-articles whose featuring has ended are no longer counted.
+Counts can be lower than before: locked and other-language categories are left out, and so
+are featured articles whose featuring has ended. Links, number formats and editing figures
+work more reliably.
 
 ### Changed
 
