@@ -66,6 +66,9 @@ $levels   = $db->setQuery(
         ->whereIn($db->quoteName('id'), $guest)
 )->loadAssocList('id', 'title');
 
+// The rows come back in whatever order the database picks; only the content counts.
+ksort($levels);
+
 if ($levels !== $expected) {
     fwrite(
         STDERR,
