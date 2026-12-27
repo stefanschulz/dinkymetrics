@@ -45,7 +45,8 @@ Both counting sources share the same **Status** filter:
   trashed items are counted too.
 
 Articles can additionally be filtered by **featured** state, and categories can skip the
-empty ones. Every figure takes an optional **prefix**, **suffix** and **link**.
+empty ones. When the status is *Published*, the start and finish date of "featured" apply
+too: an article whose featuring has ended or not yet begun counts as not featured. Every figure takes an optional **prefix**, **suffix** and **link**.
 
 ### Two things that surprise people
 
@@ -80,9 +81,14 @@ recommended — Joomla asks for it anyway.
 
 ## Access levels and caching
 
-By default a figure counts only what the current visitor may see. Set **Count restricted
-items** to *Yes* to count everything regardless of access level; every visitor then sees
-the same number.
+By default a figure counts only what the current visitor may see. For articles that means
+both the article and its category have to be in one of the visitor's access levels; *Number
+of categories* counts only categories the visitor may see, whatever component they belong
+to. Set **Count restricted items** to *Yes* to count everything regardless of access level;
+every visitor then sees the same number.
+
+On a multilingual site both *Number of articles* and *Number of categories* count what is in
+the current language or assigned to all languages.
 
 Computed figures refresh when the module cache expires. The cache key includes the module,
 its parameters, the menu item, the language and — only while the access filter is on — the

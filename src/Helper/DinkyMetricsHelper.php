@@ -273,7 +273,8 @@ class DinkyMetricsHelper implements DatabaseAwareInterface
             // Only meaningful for article categories, and the form only offers it there.
             skipEmpty: $extension === 'com_content' && ($figure['skip_empty'] ?? 'no') === 'yes',
             viewLevels: $this->viewLevels($params, $app),
-            now: Factory::getDate()->toSql()
+            now: Factory::getDate()->toSql(),
+            language: $this->language($app)
         );
     }
 

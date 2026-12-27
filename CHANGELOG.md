@@ -5,8 +5,17 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+Counts can now be lower than before: locked categories, categories in other languages and
+articles whose featuring has ended are no longer counted.
+
+### Changed
+
+- Unless restricted items are counted, "Number of articles" leaves out articles in categories the visitor may not see, and "Number of categories" leaves out those categories.
+- On multilingual sites, "Number of categories" counts only categories in the current language or for all languages.
+
 ### Fixed
 
+- "Featured only" and "Featured excluded" honour the start and finish date of the featuring when the status is "Published".
 - Category counts for contacts, news feeds and banners no longer drop to 0 when an article parent category was picked before the component was switched.
 - Internal links with several parameters arrive intact: `&` is no longer escaped twice. A template override that prints `href` has to escape it itself, as the shipped layout does.
 - Links such as `javascript:///…` or `vbscript:` no longer pass the address check, and `//host/path` counts as an external link.

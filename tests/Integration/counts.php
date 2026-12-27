@@ -253,6 +253,8 @@ echo "helper\n";
 // The application is only asked for the visitor and the language, neither of which
 // these checks need (count_all_access = yes, monolingual install).
 $app    = (new \ReflectionClass(SiteApplication::class))->newInstanceWithoutConstructor();
+Factory::$application = $app;
+
 $helper = new DinkyMetricsHelper();
 $helper->setDatabase($db);
 
@@ -284,6 +286,78 @@ $check(
     (int) $helper->resolve($figure('com_content', '601'), $all, $app),
     'for com_content the parent still applies'
 );
+
+// --- the second tree: featured dates and locked categories -----------------------
+echo "featured dates and locked categories\n";
+
+$registered = [1, 2, 5];
+$featured   = static fn (string $state, string $which): int
+    => $counter->articles(609, false, $state, $which, $guest, null, $now);
+
+$check('featured only, outside the window left out', 1, $featured('published', 'only'), '661 is over, 662 not yet');
+$check('featured excluded, outside the window kept in', 3, $featured('published', 'exclude'), '661, 662, 664');
+$check('featured dates ignored for other statuses', 3, $featured('published_unpublished', 'only'), 'as publish_up');
+
+$check(
+    'article in a locked category, guest',
+    4,
+    $counter->articles(608, true, 'published', 'any', $guest, null, $now),
+    '671 is Public, its category is not'
+);
+$check(
+    'article in a locked category, Registered',
+    5,
+    $counter->articles(608, true, 'published', 'any', $registered, null, $now),
+    'the level opens the category'
+);
+$check(
+    'article in a locked category, ignoring access',
+    5,
+    $counter->articles(608, true, 'published', 'any', null, null, $now),
+    'count_all_access'
+);
+$check(
+    'locked category, no category join needed for the status',
+    0,
+    $counter->articles(610, false, 'any', 'any', $guest, null, $now),
+    'the access check still has to bite'
+);
+
+$below = static fn (?array $levels): int
+    => $counter->categories('com_content', 608, false, 'published', false, $levels, $now);
+
+$check('categories below 608, guest', 1, $below($guest), '610 is locked');
+$check('categories below 608, Registered', 2, $below($registered), '609 and 610');
+$check('categories below 608, ignoring access', 2, $below(null), 'count_all_access');
+
+// --- categories and the content language ------------------------------------------
+echo "category language\n";
+
+// Moved and relabelled inside a transaction, so the fixtures stay as they are.
+$change = static function (string $sql) use ($db): void {
+    $db->setQuery($sql)->execute();
+};
+$cats   = static fn (?string $language, bool $skipEmpty): int
+    => $counter->categories('com_content', 601, false, 'published', $skipEmpty, $guest, $now, $language);
+
+$db->transactionStart();
+
+try {
+    $change('UPDATE #__content SET catid = 605 WHERE id = 618');
+
+    $check('German article only, en-GB', 3, $cats('en-GB', false), 'all categories are for every language');
+    $check('German article only, en-GB, skip empty', 2, $cats('en-GB', true), '605 is empty in English');
+    $check('German article only, de-DE', 3, $cats('de-DE', false), '602, 604, 605');
+    $check('German article only, de-DE, skip empty', 3, $cats('de-DE', true), '605 holds 618');
+
+    $change("UPDATE #__categories SET language = 'de-DE' WHERE id = 604");
+
+    $check('German category, en-GB', 2, $cats('en-GB', false), '604 is German');
+    $check('German category, en-GB, skip empty', 1, $cats('en-GB', true), 'only 602 is left');
+    $check('German category, no language filter', 3, $cats(null, false), 'monolingual site');
+} finally {
+    $db->transactionRollback();
+}
 
 printf("\n%d/%d checks passed\n", $run - $failed, $run);
 

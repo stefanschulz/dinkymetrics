@@ -53,7 +53,8 @@ final class Counter
      * @param   bool           $includeChildren  Also count articles in descendant categories.
      * @param   string         $state            'published', 'published_unpublished' or 'any'.
      * @param   string         $featured         'any', 'only' or 'exclude'.
-     * @param   int[]|null     $viewLevels       Access levels to count, null to ignore access.
+     * @param   int[]|null     $viewLevels       Access levels both the article and its category
+     *                                           have to be in, null to ignore access.
      * @param   string|null    $language         Language tag to count (plus '*'), null to ignore.
      * @param   string         $now              Current time as an SQL datetime.
      *
@@ -73,10 +74,10 @@ final class Counter
             ->select('COUNT(*)')
             ->from($db->quoteName('#__content', 'a'));
 
-        // The category is joined either to walk the tree or to check that the category
-        // itself is published (decision E2) — the same join serves both.
+        // The category is joined to walk the tree, to check that the category itself is
+        // published (decision E2) or to check its access level — one join serves all three.
         $walkTree      = $categoryId !== null && $includeChildren;
-        $needsCategory = $walkTree || $state === 'published';
+        $needsCategory = $walkTree || $state === 'published' || $viewLevels !== null;
 
         if ($needsCategory) {
             $query->innerJoin(
@@ -128,14 +129,47 @@ final class Counter
             // 'any' adds no state condition at all — including the trash, as specified.
         }
 
-        if ($featured === 'only') {
-            $query->where($db->quoteName('a.featured') . ' = 1');
-        } elseif ($featured === 'exclude') {
-            $query->where($db->quoteName('a.featured') . ' = 0');
+        if ($featured !== 'any') {
+            // "Featured" has a start and finish date of its own. Like the publishing
+            // dates, they only apply when what is published right now is being counted.
+            $byDates = $state === 'published';
+
+            if ($byDates) {
+                $query->leftJoin(
+                    $db->quoteName('#__content_frontpage', 'fp'),
+                    $db->quoteName('fp.content_id') . ' = ' . $db->quoteName('a.id')
+                )
+                    ->bind(':featuredUp', $now)
+                    ->bind(':featuredDown', $now);
+            }
+
+            if ($featured === 'only') {
+                $query->where($db->quoteName('a.featured') . ' = 1');
+
+                if ($byDates) {
+                    $query->where(
+                        '(' . $db->quoteName('fp.featured_up') . ' IS NULL OR '
+                        . $db->quoteName('fp.featured_up') . ' <= :featuredUp)'
+                    )
+                        ->where(
+                            '(' . $db->quoteName('fp.featured_down') . ' IS NULL OR '
+                            . $db->quoteName('fp.featured_down') . ' >= :featuredDown)'
+                        );
+                }
+            } elseif ($byDates) {
+                $query->where(
+                    '(' . $db->quoteName('a.featured') . ' = 0 OR '
+                    . $db->quoteName('fp.featured_up') . ' > :featuredUp OR '
+                    . $db->quoteName('fp.featured_down') . ' < :featuredDown)'
+                );
+            } else {
+                $query->where($db->quoteName('a.featured') . ' = 0');
+            }
         }
 
         if ($viewLevels !== null) {
-            $query->whereIn($db->quoteName('a.access'), $viewLevels);
+            $query->whereIn($db->quoteName('a.access'), $viewLevels)
+                ->whereIn($db->quoteName('cc.access'), $viewLevels);
         }
 
         if ($language !== null) {
@@ -153,8 +187,10 @@ final class Counter
      * @param   bool         $includeChildren  Count every level below the parent, not just the first.
      * @param   string       $state            'published', 'published_unpublished' or 'any'.
      * @param   bool         $skipEmpty        Only count categories holding a published article.
-     * @param   int[]|null   $viewLevels       Access levels, applied to $skipEmpty's lookup.
+     * @param   int[]|null   $viewLevels       Access levels of the categories and of the articles
+     *                                         $skipEmpty looks for, null to ignore access.
      * @param   string       $now              Current time as an SQL datetime.
+     * @param   string|null  $language         Language tag to count (plus '*'), null to ignore.
      *
      * @return  int
      */
@@ -165,7 +201,8 @@ final class Counter
         string $state,
         bool $skipEmpty,
         ?array $viewLevels,
-        string $now
+        string $now,
+        ?string $language = null
     ): int {
         $db    = $this->db;
         $query = $db->getQuery(true)
@@ -196,10 +233,22 @@ final class Counter
             }
         }
 
+        if ($viewLevels !== null) {
+            $query->whereIn($db->quoteName('c.access'), $viewLevels);
+        }
+
+        if ($language !== null) {
+            $query->whereIn($db->quoteName('c.language'), [$language, '*'], ParameterType::STRING);
+        }
+
         if ($skipEmpty) {
-            $query->where('EXISTS (' . $this->hasPublishedArticle($viewLevels) . ')')
+            $query->where('EXISTS (' . $this->hasPublishedArticle($viewLevels, $language !== null) . ')')
                 ->bind(':nowEmptyUp', $now)
                 ->bind(':nowEmptyDown', $now);
+
+            if ($language !== null) {
+                $query->bind(':langEmpty', $language);
+            }
         }
 
         return (int) $db->setQuery($query)->loadResult();
@@ -214,10 +263,11 @@ final class Counter
      * the values come from getAuthorisedViewLevels(), which returns integers.
      *
      * @param   int[]|null  $viewLevels  Access levels to honour, or null for all of them.
+     * @param   bool        $byLanguage  Restrict to :langEmpty and '*'; the caller binds it.
      *
      * @return  string
      */
-    private function hasPublishedArticle(?array $viewLevels): string
+    private function hasPublishedArticle(?array $viewLevels, bool $byLanguage): string
     {
         $db  = $this->db;
         $sub = $db->getQuery(true)
@@ -237,6 +287,10 @@ final class Counter
         if ($viewLevels !== null) {
             $levels = implode(',', array_map('intval', $viewLevels)) ?: '0';
             $sub->where($db->quoteName('ct.access') . ' IN (' . $levels . ')');
+        }
+
+        if ($byLanguage) {
+            $sub->where($db->quoteName('ct.language') . " IN (:langEmpty, '*')");
         }
 
         return (string) $sub;

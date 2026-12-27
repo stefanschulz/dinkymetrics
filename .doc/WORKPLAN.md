@@ -705,6 +705,12 @@ Kennzahl genannt: `category_count` wendet die Zugriffsebenen nur auf die
 „Beitraege" [`content_count`] ist die einzige Kennzahl in den Fixtures, die
 sich mit der Anmeldung ändert.)*
 
+*Nachtrag (Entscheidung des Maintainers vom 2026-12-27):* „Anzahl Kategorien" zählt nur
+noch Kategorien, die der Besucher sehen darf (für alle Komponenten), und auf
+mehrsprachigen Websites nur die der aktuellen Sprache und „alle Sprachen". Bei Beiträgen
+muss zusätzlich die Kategorie in einer erlaubten Zugriffsebene liegen. Die Messung oben
+beschreibt den Stand von 1.0.0.
+
 ### QA 10 (Mehrsprachigkeit) und QA 14 (RTL) — abgeschlossen ohne eigene Installation
 
 Beides ließ sich präziser und ohne eine zweite Sprache/RTL-Installation

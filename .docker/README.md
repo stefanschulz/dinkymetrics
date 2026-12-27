@@ -87,7 +87,8 @@ registers it via `extension:discover` — no file copy.
 
 `fixtures.sql` seeds the counting matrix — a six-category tree and fifteen articles,
 each one there to make a single filter observable (status, publishing dates, access
-level, language, featured, an unpublished category). The expected counts for every
+level, language, featured, an unpublished category). A second tree (`metrics-cases`) holds
+the "featured" date window and a locked category. The expected counts for every
 combination are listed at the bottom of that file and are the target values of the
 QA checklist.
 

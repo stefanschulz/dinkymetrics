@@ -26,6 +26,10 @@ SET @r = (SELECT rgt FROM jos_categories WHERE id = 1);
 --   ├── 604 child-b                      published
 --   ├── 605 metrics-empty                published, holds no articles
 --   └── 606 metrics-unpub                UNPUBLISHED, holds one published article
+--
+--   608 metrics-cases                    a second tree, so the figures above stay as they are
+--   ├── 609 cases-featured               one article per state of the "featured" window
+--   └── 610 cases-locked                 access level Registered, holds one Public article
 -- ---------------------------------------------------------------------------
 
 INSERT IGNORE INTO jos_categories
@@ -80,6 +84,29 @@ UPDATE jos_categories
 SET rgt = (SELECT t.mx FROM (SELECT MAX(rgt) AS mx FROM jos_categories WHERE id <> 1) t) + 1
 WHERE id = 1;
 
+SET @x = (SELECT rgt FROM jos_categories WHERE id = 1);
+
+INSERT IGNORE INTO jos_categories
+(id, asset_id, parent_id, lft, rgt, level, path, extension, title, alias, note, description,
+ published, checked_out, checked_out_time, access, params, metadesc, metakey, metadata,
+ created_user_id, created_time, modified_user_id, modified_time, hits, language, version)
+VALUES
+(608, 0, 1, @x + 0, @x + 5, 1, 'metrics-cases', 'com_content',
+ 'Metrics Cases', 'metrics-cases', '', '', 1, NULL, NULL, 1, '{}', '', '', '{}',
+ @admin, @now, NULL, NULL, 0, '*', 1),
+
+(609, 0, 608, @x + 1, @x + 2, 2, 'metrics-cases/cases-featured', 'com_content',
+ 'Featured Window', 'cases-featured', '', '', 1, NULL, NULL, 1, '{}', '', '', '{}',
+ @admin, @now, NULL, NULL, 0, '*', 1),
+
+(610, 0, 608, @x + 3, @x + 4, 2, 'metrics-cases/cases-locked', 'com_content',
+ 'Locked Category', 'cases-locked', '', '', 1, NULL, NULL, 2, '{}', '', '', '{}',
+ @admin, @now, NULL, NULL, 0, '*', 1);
+
+UPDATE jos_categories
+SET rgt = (SELECT t.mx FROM (SELECT MAX(rgt) AS mx FROM jos_categories WHERE id <> 1) t) + 1
+WHERE id = 1;
+
 -- ---------------------------------------------------------------------------
 -- Articles — one row per filter that has to be observable
 -- ---------------------------------------------------------------------------
@@ -127,11 +154,27 @@ VALUES
 
 -- in 606: a published article inside an UNPUBLISHED category (decision E2)
 (641, 0, 'Hidden Branch', 'dm-hidden', '<p>Published article in an unpublished category.</p>', '', 1, 606, @now, @admin,
- '', @now, 0, @past, NULL, '{}', '{}', '{}', 1, 1, '', '', 1, 0, '{}', 0, '*', 'category unpublished');
+ '', @now, 0, @past, NULL, '{}', '{}', '{}', 1, 1, '', '', 1, 0, '{}', 0, '*', 'category unpublished'),
+
+-- in 609: the "featured" flag with its own start and finish dates
+(661, 0, 'Feature Over', 'dm-feature-over', '<p>Featured until yesterday.</p>', '', 1, 609, @now, @admin,
+ '', @now, 0, @past, NULL, '{}', '{}', '{}', 1, 1, '', '', 1, 0, '{}', 1, '*', 'featured_down in the past'),
+(662, 0, 'Feature Ahead', 'dm-feature-ahead', '<p>Featured from next month.</p>', '', 1, 609, @now, @admin,
+ '', @now, 0, @past, NULL, '{}', '{}', '{}', 1, 2, '', '', 1, 0, '{}', 1, '*', 'featured_up in the future'),
+(663, 0, 'Feature Running', 'dm-feature-running', '<p>Featured right now.</p>', '', 1, 609, @now, @admin,
+ '', @now, 0, @past, NULL, '{}', '{}', '{}', 1, 3, '', '', 1, 0, '{}', 1, '*', 'featured window open'),
+(664, 0, 'Never Featured', 'dm-never-featured', '<p>Not featured.</p>', '', 1, 609, @now, @admin,
+ '', @now, 0, @past, NULL, '{}', '{}', '{}', 1, 4, '', '', 1, 0, '{}', 0, '*', 'counts'),
+
+-- in 610: a public article that the locked category hides
+(671, 0, 'Behind the Lock', 'dm-locked', '<p>Public article in a locked category.</p>', '', 1, 610, @now, @admin,
+ '', @now, 0, @past, NULL, '{}', '{}', '{}', 1, 1, '', '', 1, 0, '{}', 0, '*', 'category access=2');
 
 -- Keep the featured flag consistent with com_content's own table.
 INSERT IGNORE INTO jos_content_frontpage (content_id, ordering, featured_up, featured_down)
-VALUES (612, 1, NULL, NULL), (622, 2, NULL, NULL);
+VALUES (612, 1, NULL, NULL), (622, 2, NULL, NULL),
+       (661, 3, @past, DATE_SUB(@now, INTERVAL 1 DAY)), (662, 4, @future, NULL),
+       (663, 5, @past, @future);
 
 -- ---------------------------------------------------------------------------
 -- Two module instances, so QA point 12 (two instances, different parameters)
@@ -184,6 +227,17 @@ INSERT IGNORE INTO jos_modules_menu (moduleid, menuid) VALUES (900, 0), (901, 0)
 --   category_count com_contact, no parent, published             -> 2   (Uncategorised, 607)
 --   category_count com_contact with a parent 601 left over in the row -> 2   (the parent
 --                                                                 applies to articles only)
+--
+-- The second tree (608):
+--   content_count  cat 609, published, featured=only            -> 1   (663)
+--   content_count  cat 609, published, featured=exclude         -> 3   (661, 662, 664)
+--   content_count  cat 609, published_unpublished, only         -> 3   (the dates apply to
+--                                                                 "published" only)
+--   content_count  cat 608 + children, guest                    -> 4   (671 is behind the lock)
+--   content_count  cat 608 + children, count_all_access=yes     -> 5
+--   content_count  cat 610, state=any, guest                    -> 0
+--   category_count parent 608, guest                            -> 1   (609)
+--   category_count parent 608, Registered or count_all_access   -> 2
 --
 --   years_since    1996-05-15, unit=years   -> whole years since that date
 -- ---------------------------------------------------------------------------
