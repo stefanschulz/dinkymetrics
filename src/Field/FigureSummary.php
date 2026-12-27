@@ -163,7 +163,11 @@ final class FigureSummary
             $parts[] = Text::_(self::EXTENSION_LABELS[$extension] ?? $extension);
         }
 
-        $parts[] = self::categoryClause($row, 'parent', 'MOD_DINKYMETRICS_FIGURE_PARENT_ALL');
+        // A parent left over from articles is not applied to other components (the
+        // helper ignores it), so it must not be named here either.
+        $parts[] = $extension === 'com_content'
+            ? self::categoryClause($row, 'parent', 'MOD_DINKYMETRICS_FIGURE_PARENT_ALL')
+            : Text::_('MOD_DINKYMETRICS_FIGURE_PARENT_ALL');
 
         if (self::string($row, 'include_children_cat', 'no') === 'yes') {
             $parts[] = Text::_('MOD_DINKYMETRICS_FIGURE_SUMMARY_ALL_LEVELS');

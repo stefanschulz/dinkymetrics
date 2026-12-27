@@ -252,7 +252,9 @@ class DinkyMetricsHelper implements DatabaseAwareInterface
     private function categoryCount(array $figure, Registry $params, SiteApplication $app): int
     {
         $extension = self::oneOf($figure['extension'] ?? null, self::EXTENSIONS, 'com_content');
-        $parent    = (int) ($figure['parent'] ?? 0);
+        // The form offers a parent for article categories only, but keeps the value when
+        // the component is switched: for any other component it would match nothing.
+        $parent    = $extension === 'com_content' ? (int) ($figure['parent'] ?? 0) : 0;
 
         return $this->counter()->categories(
             extension: $extension,

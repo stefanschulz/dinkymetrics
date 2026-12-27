@@ -62,6 +62,24 @@ UPDATE jos_categories
 SET rgt = (SELECT t.mx FROM (SELECT MAX(rgt) AS mx FROM jos_categories WHERE id <> 1) t) + 1
 WHERE id = 1;
 
+-- A second contact category next to Joomla's "Uncategorised", so that a contact
+-- category count cannot be confused with an empty result. It has its own anchor:
+-- the tree above may already exist from an earlier run.
+SET @c = (SELECT rgt FROM jos_categories WHERE id = 1);
+
+INSERT IGNORE INTO jos_categories
+(id, asset_id, parent_id, lft, rgt, level, path, extension, title, alias, note, description,
+ published, checked_out, checked_out_time, access, params, metadesc, metakey, metadata,
+ created_user_id, created_time, modified_user_id, modified_time, hits, language, version)
+VALUES
+(607, 0, 1, @c, @c + 1, 1, 'metrics-contacts', 'com_contact',
+ 'Metrics Contacts', 'metrics-contacts', '', '', 1, NULL, NULL, 1, '{}', '', '', '{}',
+ @admin, @now, NULL, NULL, 0, '*', 1);
+
+UPDATE jos_categories
+SET rgt = (SELECT t.mx FROM (SELECT MAX(rgt) AS mx FROM jos_categories WHERE id <> 1) t) + 1
+WHERE id = 1;
+
 -- ---------------------------------------------------------------------------
 -- Articles — one row per filter that has to be observable
 -- ---------------------------------------------------------------------------
@@ -163,6 +181,9 @@ INSERT IGNORE INTO jos_modules_menu (moduleid, menuid) VALUES (900, 0), (901, 0)
 --   category_count parent 601, direct children, published        -> 3   (602, 604, 605)
 --   category_count parent 601, direct children, skip_empty=yes   -> 2   (605 drops out)
 --   category_count parent 601, all levels, published             -> 4   (602, 603, 604, 605)
+--   category_count com_contact, no parent, published             -> 2   (Uncategorised, 607)
+--   category_count com_contact with a parent 601 left over in the row -> 2   (the parent
+--                                                                 applies to articles only)
 --
 --   years_since    1996-05-15, unit=years   -> whole years since that date
 -- ---------------------------------------------------------------------------

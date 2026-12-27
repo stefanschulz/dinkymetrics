@@ -5,6 +5,10 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Category counts for contacts, news feeds and banners no longer drop to 0 when an article parent category was picked before the component was switched.
+
 ## [1.0.0] - 2026-11-06
 
 First release. A site module that prints a row of key figures — a number plus a

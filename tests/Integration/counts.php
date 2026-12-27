@@ -21,9 +21,12 @@
  * .docker/fixtures.sql. If a number here changes, that file changes with it.
  */
 
+use Joomla\CMS\Application\SiteApplication;
 use Joomla\CMS\Factory;
 use Joomla\Database\DatabaseInterface;
+use Joomla\Registry\Registry;
 use TheLoom\Module\DinkyMetrics\Site\Helper\Counter;
+use TheLoom\Module\DinkyMetrics\Site\Helper\DinkyMetricsHelper;
 
 // phpcs:disable PSR1.Files.SideEffects
 \define('_JEXEC', 1);
@@ -242,6 +245,44 @@ $check(
     0,
     $counter->categories('com_contact', 601, true, 'published', false, $guest, $now),
     'the extension filter has to bite: these categories are com_content'
+);
+
+// --- the helper: from a saved figure row to the number -----------------------------
+echo "helper\n";
+
+// The application is only asked for the visitor and the language, neither of which
+// these checks need (count_all_access = yes, monolingual install).
+$app    = (new \ReflectionClass(SiteApplication::class))->newInstanceWithoutConstructor();
+$helper = new DinkyMetricsHelper();
+$helper->setDatabase($db);
+
+$all     = new Registry(['count_all_access' => 'yes']);
+$figure  = static fn (string $extension, string $parent): array => [
+    'source'    => 'category_count',
+    'extension' => $extension,
+    'parent'    => $parent,
+    'state'     => 'published',
+];
+
+$check(
+    'contact categories, no parent',
+    2,
+    (int) $helper->resolve($figure('com_contact', ''), $all, $app),
+    'Uncategorised and Metrics Contacts'
+);
+
+$check(
+    'contact categories, parent left over from articles',
+    2,
+    (int) $helper->resolve($figure('com_contact', '601'), $all, $app),
+    'the subform saves hidden fields; "parent" belongs to com_content'
+);
+
+$check(
+    'article categories below 601',
+    3,
+    (int) $helper->resolve($figure('com_content', '601'), $all, $app),
+    'for com_content the parent still applies'
 );
 
 printf("\n%d/%d checks passed\n", $run - $failed, $run);

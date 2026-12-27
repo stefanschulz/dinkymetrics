@@ -64,7 +64,11 @@
       case 'content_count':
       case 'category_count': {
         const idField = source === 'content_count' ? '[category]' : '[parent]';
-        detail = cleanCategoryText(optionText(row, idField));
+        // The parent category applies to article categories only; for another component
+        // the hidden field still holds its old value, so name the component instead.
+        detail = source === 'category_count' && value(row, '[extension]') !== 'com_content'
+          ? optionText(row, '[extension]')
+          : cleanCategoryText(optionText(row, idField));
         // Deliberately not reproducing every filter clause (featured, status, skip
         // empty, …) here — the category name is what most changes a summary's
         // meaning, and the full detail is exactly right again after the next save.
